@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Medical Management System</title>
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Local Styles -->
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body>
+    <div class="app-layout">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <i class="fa-solid fa-hospital-symbol"></i>
+                <span>MedCare</span>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="nav-link active" data-view="dashboard">
+                    <i class="fa-solid fa-chart-line"></i> Dashboard
+                </div>
+                <div class="nav-link" data-view="patients">
+                    <i class="fa-solid fa-users"></i> Patients
+                </div>
+                <div class="nav-link admin-only" data-view="doctors">
+                    <i class="fa-solid fa-user-doctor"></i> Doctors
+                </div>
+                <div class="nav-link" data-view="appointments">
+                    <i class="fa-regular fa-calendar-check"></i> Appointments
+                </div>
+                <div class="nav-link admin-only" data-view="billing">
+                    <i class="fa-solid fa-file-invoice-dollar"></i> Billing
+                </div>
+            </nav>
+        </aside>
+
+        <!-- Main Wrapper -->
+        <main class="main-wrapper">
+            <!-- Header -->
+            <header class="top-header">
+                <div class="header-left">
+                    <button class="mobile-toggle" id="mobile-toggle">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <!-- Search could go here -->
+                </div>
+
+                <div class="header-right">
+                    <div class="user-menu">
+                        <div class="user-info">
+                            <span class="user-name-display" id="header-user-name">Loading...</span>
+                            <span class="user-role-display" id="header-user-role">Role</span>
+                        </div>
+                        <button class="btn btn-secondary text-sm" id="logout-btn">
+                            <i class="fa-solid fa-arrow-right-from-bracket"></i> Logout
+                        </button>
+                    </div>
+                </div>
+            </header>
+
+            <!-- Dynamic Views -->
+            <div class="content-area">
+
+                <!-- DASHBOARD VIEW -->
+                <div id="dashboard-view" class="view-section active">
+                    <div class="content-header">
+                        <div class="content-title">
+                            <h2>Dashboard Overview</h2>
+                            <p>Hospital statistics and recent activities.</p>
+                        </div>
+                    </div>
+
+                    <div class="stats-grid">
+                        <div class="card stat-card">
+                            <div class="stat-icon icon-blue">
+                                <i class="fa-solid fa-users"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Total Patients</h3>
+                                <div class="val" id="stat-patients">0</div>
+                            </div>
+                        </div>
+                        <div class="card stat-card">
+                            <div class="stat-icon icon-green">
+                                <i class="fa-solid fa-user-doctor"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Active Doctors</h3>
+                                <div class="val" id="stat-doctors">0</div>
+                            </div>
+                        </div>
+                        <div class="card stat-card">
+                            <div class="stat-icon icon-orange">
+                                <i class="fa-regular fa-calendar-check"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Appointments</h3>
+                                <div class="val" id="stat-appointments">0</div>
+                            </div>
+                        </div>
+                        <div class="card stat-card admin-only d-none">
+                            <div class="stat-icon" style="background: #fce7f3; color: #be185d;">
+                                <i class="fa-solid fa-file-invoice-dollar"></i>
+                            </div>
+                            <div class="stat-info">
+                                <h3>Total Revenue</h3>
+                                <div class="val" id="stat-revenue">$0</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card" style="margin-top: 2rem;">
+                        <h3 class="mb-4">Today's Scheduled Appointments</h3>
+                        <div class="table-responsive">
+                            <table id="dash-appt-table">
+                                <thead>
+                                    <tr>
+                                        <th>Time</th>
+                                        <th>Patient</th>
+                                        <th>Doctor</th>
+                                        <th>Reason</th>
+                                        <th>Status</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- PATIENTS VIEW -->
+                <div id="patients-view" class="view-section">
+                    <div class="content-header">
+                        <div class="content-title">
+                            <h2>Patient Management</h2>
+                            <p>Manage patient records and histories.</p>
+                        </div>
+                        <div>
+                            <button class="btn btn-primary" onclick="App.openModal('patientModal')">
+                                <i class="fa-solid fa-plus"></i> New Patient
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card mb-4" style="display: flex; gap: 1rem;">
+                        <div class="input-with-icon" style="flex:1;">
+                            <i class="fa-solid fa-search"></i>
+                            <input type="text" id="search-patient" placeholder="Search patients by name or ID...">
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="table-responsive">
+                            <table id="patients-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Age/Gender</th>
+                                        <th>Phone</th>
+                                        <th>Blood Type</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- DOCTORS VIEW -->
+                <div id="doctors-view" class="view-section">
+                    <div class="content-header">
+                        <div class="content-title">
+                            <h2>Doctor Management</h2>
+                            <p>Manage medical staff and specialties.</p>
+                        </div>
+                        <div>
+                            <button class="btn btn-primary" onclick="App.openModal('doctorModal')">
+                                <i class="fa-solid fa-user-doctor"></i> Add Doctor
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="table-responsive">
+                            <table id="doctors-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Specialty</th>
+                                        <th>Phone</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- APPOINTMENTS VIEW -->
+                <div id="appointments-view" class="view-section">
+                    <div class="content-header">
+                        <div class="content-title">
+                            <h2>Appointments</h2>
+                            <p>Schedule and manage patient visits.</p>
+                        </div>
+                        <div>
+                            <button class="btn btn-primary" onclick="App.openAppointmentModal()">
+                                <i class="fa-solid fa-calendar-plus"></i> Book Appt.
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div id="appt-error-msg" class="alert error d-none mb-4"></div>
+                        <div class="table-responsive">
+                            <table id="appointments-table">
+                                <thead>
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Date & Time</th>
+                                        <th>Patient</th>
+                                        <th>Doctor</th>
+                                        <th>Reason</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- BILLING VIEW -->
+                <div id="billing-view" class="view-section">
+                    <div class="content-header">
+                        <div class="content-title">
+                            <h2>Billing & Invoices</h2>
+                            <p>Generate bills and track hospital revenue.</p>
+                        </div>
+                        <div>
+                            <button class="btn btn-primary" onclick="App.openInvoiceModal()">
+                                <i class="fa-solid fa-file-invoice"></i> Create Invoice
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="table-responsive">
+                            <table id="invoices-table">
+                                <thead>
+                                    <tr>
+                                        <th>Invoice #</th>
+                                        <th>Date</th>
+                                        <th>Patient</th>
+                                        <th>Items</th>
+                                        <th>Total</th>
+                                        <th>Status</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+
+            </div> <!-- END content-area -->
+        </main>
+    </div>
+
+    <!-- ==========================================
+         MODALS 
+    =========================================== -->
+
+    <!-- Patient Modal -->
+    <div class="modal-overlay" id="patientModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="patientModalTitle">Add New Patient</h3>
+                <button class="close-modal" onclick="App.closeModal('patientModal')"><i
+                        class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="patientForm">
+                    <input type="hidden" id="pat-id">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label>Full Name</label>
+                            <input type="text" class="form-control" id="pat-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Age</label>
+                            <input type="number" class="form-control" id="pat-age" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Gender</label>
+                            <select class="form-control" id="pat-gender" required>
+                                <option value="Male">Male</option>
+                                <option value="Female">Female</option>
+                                <option value="Other">Other</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone</label>
+                            <input type="text" class="form-control" id="pat-phone" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Blood Type</label>
+                            <select class="form-control" id="pat-blood">
+                                <option value="A+">A+</option>
+                                <option value="A-">A-</option>
+                                <option value="B+">B+</option>
+                                <option value="B-">B-</option>
+                                <option value="O+">O+</option>
+                                <option value="O-">O-</option>
+                                <option value="AB+">AB+</option>
+                                <option value="AB-">AB-</option>
+                            </select>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="App.closeModal('patientModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="App.savePatient()">Save Patient</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Doctor Modal -->
+    <div class="modal-overlay" id="doctorModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="doctorModalTitle">Add New Doctor</h3>
+                <button class="close-modal" onclick="App.closeModal('doctorModal')"><i
+                        class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="doctorForm">
+                    <input type="hidden" id="doc-id">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label>Full Name</label>
+                            <input type="text" class="form-control" id="doc-name" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Specialty</label>
+                            <input type="text" class="form-control" id="doc-spec" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Phone</label>
+                            <input type="text" class="form-control" id="doc-phone" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="App.closeModal('doctorModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="App.saveDoctor()">Save Doctor</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Appointment Modal -->
+    <div class="modal-overlay" id="apptModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Book Appointment</h3>
+                <button class="close-modal" onclick="App.closeModal('apptModal')"><i
+                        class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <div id="appt-modal-error" class="alert error d-none mb-4"></div>
+                <form id="apptForm">
+                    <div class="form-grid">
+                        <div class="form-group full-width">
+                            <label>Select Patient</label>
+                            <select class="form-control" id="appt-patient" required></select>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Select Doctor</label>
+                            <select class="form-control" id="appt-doctor" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Date</label>
+                            <input type="date" class="form-control" id="appt-date" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Time</label>
+                            <input type="time" class="form-control" id="appt-time" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label>Reason for Visit</label>
+                            <input type="text" class="form-control" id="appt-reason" required>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="App.closeModal('apptModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="App.bookAppointment()">Book Appointment</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Invoice Modal -->
+    <div class="modal-overlay" id="invoiceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Create Invoice</h3>
+                <button class="close-modal" onclick="App.closeModal('invoiceModal')"><i
+                        class="fa-solid fa-times"></i></button>
+            </div>
+            <div class="modal-body">
+                <form id="invoiceForm">
+                    <div class="form-grid">
+                        <div class="form-group full-width mb-4">
+                            <label>Select Patient</label>
+                            <select class="form-control" id="inv-patient" required></select>
+                        </div>
+                        <div class="full-width">
+                            <label>Line Items</label>
+                            <div id="inv-items-container">
+                                <div class="form-grid mb-2">
+                                    <input type="text" class="form-control inv-desc" placeholder="Description" required>
+                                    <input type="number" class="form-control inv-amt" placeholder="Amount ($)" required>
+                                </div>
+                            </div>
+                            <button type="button" class="btn btn-secondary text-sm mt-4"
+                                onclick="App.addInvoiceLineItem()">
+                                <i class="fa-solid fa-plus"></i> Add Item
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="App.closeModal('invoiceModal')">Cancel</button>
+                <button class="btn btn-primary" onclick="App.generateInvoice()">Generate Bill</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="js/db.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/app.js"></script>
+</body>
+
+</html>

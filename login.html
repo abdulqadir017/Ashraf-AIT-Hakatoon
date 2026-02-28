@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - Medical Management System</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+
+<body class="login-page">
+    <div class="login-container">
+        <div class="login-left">
+            <div class="login-branding">
+                <i class="fa-solid fa-hospital-symbol login-logo"></i>
+                <h1>MedCare System</h1>
+                <p>Professional Medical Management</p>
+            </div>
+            <div class="login-illustration">
+                <!-- Using FontAwesome as a large illustration representation -->
+                <i class="fa-solid fa-user-doctor" style="font-size: 8rem; color: rgba(255,255,255,0.8);"></i>
+            </div>
+        </div>
+
+        <div class="login-right">
+            <div class="login-form-wrapper">
+                <h2>Welcome Back</h2>
+                <p class="subtitle">Please login to access the dashboard</p>
+
+                <div id="login-error" class="alert error d-none">
+                    Invalid username or password
+                </div>
+
+                <form id="login-form">
+                    <div class="form-group mb-4">
+                        <label for="username">Username</label>
+                        <div class="input-with-icon">
+                            <i class="fa-regular fa-user"></i>
+                            <input type="text" id="username" name="username" placeholder="e.g. admin" required>
+                        </div>
+                    </div>
+
+                    <div class="form-group mb-4">
+                        <label for="password">Password</label>
+                        <div class="input-with-icon">
+                            <i class="fa-solid fa-lock"></i>
+                            <input type="password" id="password" name="password" placeholder="••••••••" required>
+                        </div>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary btn-block btn-lg">Login</button>
+
+                    <div class="login-hints mt-4">
+                        <p class="text-muted text-sm text-center">
+                            Demo Accounts (user / pass):<br>
+                            admin / 123 (Admin)<br>
+                            doctor / 123 (Doctor)<br>
+                            reception / 123 (Receptionist)
+                        </p>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load scripts securely -->
+    <script src="js/db.js"></script>
+    <script src="js/auth.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // Check if already logged in
+            if (Auth.isAuthenticated()) {
+                window.location.href = 'index.html';
+            }
+
+            const loginForm = document.getElementById('login-form');
+            const errorElement = document.getElementById('login-error');
+
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const user = document.getElementById('username').value;
+                const pass = document.getElementById('password').value;
+
+                if (Auth.login(user, pass)) {
+                    errorElement.classList.add('d-none');
+                    window.location.href = 'index.html';
+                } else {
+                    errorElement.classList.remove('d-none');
+                }
+            });
+        });
+    </script>
+</body>
+
+</html>
